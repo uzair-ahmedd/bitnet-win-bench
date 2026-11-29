@@ -53,6 +53,7 @@ jobs:
             -DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" `
             -DCMAKE_BUILD_TYPE=Release `
             -DBUILD_SHARED_LIBS=OFF `
+            -DLLAMA_BUILD_EXAMPLES=ON `
             -DBITNET_X86_TL2=OFF `
             -DGGML_OPENMP=OFF
           cmake --build build --config Release --parallel
@@ -61,10 +62,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/bitnet-windows-x64 | Out-Null
-          Get-ChildItem -Path bitnet-src/build -Recurse -Include *.exe, *.dll |
-            Where-Object { $_.FullName -notmatch "\\CMakeFiles\\" } |
+          Get-ChildItem -Path bitnet-src/build -Recurse -File |
+            Where-Object { $_.Extension -in '.exe', '.dll' -and $_.FullName -notmatch '\\CMakeFiles\\' } |
             Copy-Item -Destination dist/bitnet-windows-x64 -Force
-          Get-ChildItem dist/bitnet-windows-x64
+          $files = Get-ChildItem dist/bitnet-windows-x64
+          if (-not $files) { throw "No .exe or .dll binaries found in bitnet-src/build" }
+          $files
 
       - name: Upload Windows BitNet Binaries
         uses: actions/upload-artifact@v4

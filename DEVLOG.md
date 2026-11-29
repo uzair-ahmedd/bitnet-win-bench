@@ -15,3 +15,7 @@ Our first GitHub Actions run failed because the `windows-latest` runner includes
 ## Bug Fix: Cross-DLL Linker Failure for `quantize_i2_s` and `dequantize_row_i2_s` (2026-11-30)
 
 The second CI run failed during linking because `ggml-base.dll` referenced `quantize_i2_s` and `dequantize_row_i2_s`, which are implemented in the separate `ggml-cpu` library (`src/ggml-bitnet-mad.cpp`). With CMake's default `BUILD_SHARED_LIBS=ON`, Windows `lld-link` cannot resolve those symbols across standalone DLL boundaries. We fixed this by adding `-DBUILD_SHARED_LIBS=OFF` in `.github/workflows/build-bitnet-windows.yml`, statically linking `ggml-base` and `ggml-cpu` into self-contained `.exe` binaries.
+
+## Bug Fix: Missing `.exe` Artifacts (`LLAMA_BUILD_EXAMPLES=OFF` Default) (2026-11-30)
+
+The third CI run compiled and linked successfully, but `actions/upload-artifact` failed because `dist/bitnet-windows-x64/` was empty. In `microsoft/BitNet`'s `llama.cpp` submodule, CLI executables such as `llama-cli.exe` and `llama-bench.exe` are gated behind `LLAMA_BUILD_EXAMPLES`, which defaults to `OFF`. We fixed this by adding `-DLLAMA_BUILD_EXAMPLES=ON` to the CMake configure step and tightening the PowerShell artifact collection filter to fail immediately if no `.exe` or `.dll` files are produced.
