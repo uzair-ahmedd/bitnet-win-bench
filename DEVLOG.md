@@ -11,3 +11,7 @@ We scaffolded the `BitNet-WinBench` repository using a modern `src/` layout, add
 ## Bug Fix: MSVC STL1000 vs. Clang 20 Version Mismatch on `windows-latest` (2026-11-29)
 
 Our first GitHub Actions run failed because the `windows-latest` runner includes Visual Studio 2026 (MSVC 14.52), whose `yvals_core.h` header rejects Clang versions older than 22 (`error STL1000`), while Chocolatey installed Clang 20. We fixed the CMake configure step in `.github/workflows/build-bitnet-windows.yml` by passing `-DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"`, which tells MSVC's standard library to allow Clang 20. This keeps us on `windows-latest` while unblocking the `I2_S` binary build.
+
+## Bug Fix: Cross-DLL Linker Failure for `quantize_i2_s` and `dequantize_row_i2_s` (2026-11-30)
+
+The second CI run failed during linking because `ggml-base.dll` referenced `quantize_i2_s` and `dequantize_row_i2_s`, which are implemented in the separate `ggml-cpu` library (`src/ggml-bitnet-mad.cpp`). With CMake's default `BUILD_SHARED_LIBS=ON`, Windows `lld-link` cannot resolve those symbols across standalone DLL boundaries. We fixed this by adding `-DBUILD_SHARED_LIBS=OFF` in `.github/workflows/build-bitnet-windows.yml`, statically linking `ggml-base` and `ggml-cpu` into self-contained `.exe` binaries.

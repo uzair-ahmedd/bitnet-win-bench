@@ -52,6 +52,7 @@ jobs:
             -DCMAKE_CXX_COMPILER=clang++ `
             -DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" `
             -DCMAKE_BUILD_TYPE=Release `
+            -DBUILD_SHARED_LIBS=OFF `
             -DBITNET_X86_TL2=OFF `
             -DGGML_OPENMP=OFF
           cmake --build build --config Release --parallel
