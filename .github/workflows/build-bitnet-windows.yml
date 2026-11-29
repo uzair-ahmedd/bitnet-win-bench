@@ -1,0 +1,73 @@
+name: Build BitNet Windows Binaries
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-windows-i2s:
+    name: Build microsoft/BitNet (Windows x64 I2_S)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout BitNet-WinBench
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configure MSVC Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Clang, CMake, and Ninja
+        shell: pwsh
+        run: |
+          choco install llvm cmake ninja -y --no-progress
+          echo "C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          echo "C:\Program Files\CMake\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Verify Toolchain
+        shell: pwsh
+        run: |
+          clang --version
+          cmake --version
+          ninja --version
+
+      - name: Clone microsoft/BitNet
+        shell: pwsh
+        run: |
+          git clone --recursive --depth 1 https://github.com/microsoft/BitNet.git bitnet-src
+
+      - name: Configure and Build I2_S CPU Kernels
+        shell: pwsh
+        working-directory: bitnet-src
+        run: |
+          cmake -B build -G Ninja `
+            -DCMAKE_C_COMPILER=clang `
+            -DCMAKE_CXX_COMPILER=clang++ `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DBITNET_X86_TL2=OFF `
+            -DGGML_OPENMP=OFF
+          cmake --build build --config Release --parallel
+
+      - name: Collect .exe and .dll Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/bitnet-windows-x64 | Out-Null
+          Get-ChildItem -Path bitnet-src/build -Recurse -Include *.exe, *.dll |
+            Where-Object { $_.FullName -notmatch "\\CMakeFiles\\" } |
+            Copy-Item -Destination dist/bitnet-windows-x64 -Force
+          Get-ChildItem dist/bitnet-windows-x64
+
+      - name: Upload Windows BitNet Binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitnet-windows-x64-i2s
+          path: dist/bitnet-windows-x64/*
+          if-no-files-found: error
+          retention-days: 30

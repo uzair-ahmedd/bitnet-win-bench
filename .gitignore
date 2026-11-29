@@ -1,0 +1,25 @@
+# Python environments & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Build & distribution artifacts
+build/
+dist/
+*.egg-info/
+*.whl
+
+# Model weights & large binaries
+*.gguf
+*.bin
+*.exe
+*.dll
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
