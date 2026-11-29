@@ -19,3 +19,7 @@ The second CI run failed during linking because `ggml-base.dll` referenced `quan
 ## Bug Fix: Missing `.exe` Artifacts (`LLAMA_BUILD_EXAMPLES=OFF` Default) (2026-11-30)
 
 The third CI run compiled and linked successfully, but `actions/upload-artifact` failed because `dist/bitnet-windows-x64/` was empty. In `microsoft/BitNet`'s `llama.cpp` submodule, CLI executables such as `llama-cli.exe` and `llama-bench.exe` are gated behind `LLAMA_BUILD_EXAMPLES`, which defaults to `OFF`. We fixed this by adding `-DLLAMA_BUILD_EXAMPLES=ON` to the CMake configure step and tightening the PowerShell artifact collection filter to fail immediately if no `.exe` or `.dll` files are produced.
+
+## Bug Fix: Enabling `LLAMA_BUILD_TOOLS=ON` for Executable Targets (2026-11-30)
+
+The fourth CI run still produced no `.exe` files because upstream `llama.cpp` moved `llama-cli`, `llama-bench`, and `llama-quantize` under `LLAMA_BUILD_TOOLS`, so only static `.lib` archives were compiled. We fixed this in `.github/workflows/build-bitnet-windows.yml` by adding `-DLLAMA_BUILD_TOOLS=ON` and `-DLLAMA_BUILD_SERVER=ON` to CMake, and passing `--target llama-cli llama-bench llama-quantize llama-server` to `cmake --build`. This ensures the exact inference and benchmarking executables we need are built and collected.
