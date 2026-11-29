@@ -23,3 +23,7 @@ The third CI run compiled and linked successfully, but `actions/upload-artifact`
 ## Bug Fix: Enabling `LLAMA_BUILD_TOOLS=ON` for Executable Targets (2026-11-30)
 
 The fourth CI run still produced no `.exe` files because upstream `llama.cpp` moved `llama-cli`, `llama-bench`, and `llama-quantize` under `LLAMA_BUILD_TOOLS`, so only static `.lib` archives were compiled. We fixed this in `.github/workflows/build-bitnet-windows.yml` by adding `-DLLAMA_BUILD_TOOLS=ON` and `-DLLAMA_BUILD_SERVER=ON` to CMake, and passing `--target llama-cli llama-bench llama-quantize llama-server` to `cmake --build`. This ensures the exact inference and benchmarking executables we need are built and collected.
+
+## Bug Fix: Adding `LLAMA_BUILD_COMMON=ON` to Generate CLI/Benchmark Targets (2026-11-30)
+
+The fifth CI run failed with `unknown target 'llama-cli'` because `llama.cpp`'s CMake configuration gates all CLI, benchmark, and server executables behind `LLAMA_BUILD_COMMON=ON`. Without `LLAMA_BUILD_COMMON=ON`, enabling `LLAMA_BUILD_TOOLS` and `LLAMA_BUILD_EXAMPLES` did not register any executable targets in Ninja. We fixed `.github/workflows/build-bitnet-windows.yml` by adding `-DLLAMA_BUILD_COMMON=ON` (matching `microsoft/BitNet`'s `setup_env.py`) and building all default targets with `cmake --build build --config Release --parallel`.

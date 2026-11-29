@@ -53,12 +53,13 @@ jobs:
             -DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" `
             -DCMAKE_BUILD_TYPE=Release `
             -DBUILD_SHARED_LIBS=OFF `
+            -DLLAMA_BUILD_COMMON=ON `
             -DLLAMA_BUILD_TOOLS=ON `
             -DLLAMA_BUILD_EXAMPLES=ON `
             -DLLAMA_BUILD_SERVER=ON `
             -DBITNET_X86_TL2=OFF `
             -DGGML_OPENMP=OFF
-          cmake --build build --config Release --parallel --target llama-cli llama-bench llama-quantize llama-server
+          cmake --build build --config Release --parallel
 
       - name: Collect .exe and .dll Artifacts
         shell: pwsh
