@@ -27,3 +27,7 @@ The fourth CI run still produced no `.exe` files because upstream `llama.cpp` mo
 ## Bug Fix: Adding `LLAMA_BUILD_COMMON=ON` to Generate CLI/Benchmark Targets (2026-11-30)
 
 The fifth CI run failed with `unknown target 'llama-cli'` because `llama.cpp`'s CMake configuration gates all CLI, benchmark, and server executables behind `LLAMA_BUILD_COMMON=ON`. Without `LLAMA_BUILD_COMMON=ON`, enabling `LLAMA_BUILD_TOOLS` and `LLAMA_BUILD_EXAMPLES` did not register any executable targets in Ninja. We fixed `.github/workflows/build-bitnet-windows.yml` by adding `-DLLAMA_BUILD_COMMON=ON` (matching `microsoft/BitNet`'s `setup_env.py`) and building all default targets with `cmake --build build --config Release --parallel`.
+
+## Phase 2: Binary Manager, Model Fetcher, Benchmark Runner, and CLI (2026-11-30)
+
+We implemented four focused, single-responsibility modules under `src/bitnet_winbench/`: `binary_manager.py` to locate and verify Windows `.exe` binaries, `model_fetcher.py` to download `microsoft/bitnet-b1.58-2B-4T-gguf` (`ggml-model-i2_s.gguf`) or any custom Hugging Face repo/URL, `runner.py` to measure tokens/sec, TTFT, and peak RSS RAM via `psutil`, and `cli.py` to expose the `bitnet-winbench` CLI. We also added `.github/workflows/test-python.yml` to run `pytest` automatically on `windows-latest` alongside the C++ build workflow. After installing `psutil` and `huggingface-hub` in the local virtual environment, all 28 unit tests across 6 test files passed in 0.71s.

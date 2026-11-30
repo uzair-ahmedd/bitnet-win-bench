@@ -2,13 +2,13 @@
 
 A one-click Windows packager and reproducible benchmarking toolkit for 1-bit (`BitNet b1.58`) LLMs on consumer CPUs.
 
-## Phase 1 Status
+## Features (Phase 1 & 2)
 
-- [x] Repository scaffold (`src/` layout, `pyproject.toml`, `.gitignore`, `paper/`, `DEVLOG.md`, `AI_DISCLOSURE.md`)
-- [x] GitHub Actions CI workflow (`.github/workflows/build-bitnet-windows.yml`) to compile `microsoft/BitNet` (`I2_S` kernels) on `windows-latest`
-- [x] `hardware_check.py`: Windows CPU model, core count, total RAM, and `AVX2` / `AVX-512` detection
-- [x] `bench_schema.py`: Standardized JSON and CSV schema for reproducible benchmark metrics
-- [x] `pytest` unit tests
+- **Windows Hardware Detection (`hardware_check.py`):** Queries CPU model, logical cores, total RAM, and `AVX2` / `AVX-512` support.
+- **Automated Windows CI Build:** Compiles `microsoft/BitNet` (`I2_S` CPU kernels) on `windows-latest` and publishes `.exe` artifacts.
+- **Model Fetcher (`model_fetcher.py`):** Downloads `microsoft/bitnet-b1.58-2B-4T-gguf` (`ggml-model-i2_s.gguf`) or any custom Hugging Face repo/URL.
+- **Benchmark Runner (`runner.py` & `bench_schema.py`):** Executes inference, tracks peak RAM with `psutil`, measures tokens/sec and TTFT, and exports JSON/CSV.
+- **Unified CLI (`bitnet-winbench`):** `check-hw`, `fetch-model`, `bench`, and `run`.
 
 ## Development Quickstart (Windows)
 
@@ -17,6 +17,14 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 pytest
+```
+
+## CLI Usage
+
+```powershell
+bitnet-winbench check-hw
+bitnet-winbench fetch-model
+bitnet-winbench bench --model models/ggml-model-i2_s.gguf --bin-dir bin
 ```
 
 ## Documentation & Governance

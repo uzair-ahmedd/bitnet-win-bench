@@ -9,10 +9,16 @@ description = "One-click Windows packager and reproducible benchmarking toolkit 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "psutil>=5.9",
+    "huggingface-hub>=0.23",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+
+[project.scripts]
+bitnet-winbench = "bitnet_winbench.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
