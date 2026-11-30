@@ -24,6 +24,7 @@ class BenchmarkResult:
     tokens_per_sec: float
     time_to_first_token_ms: float
     peak_ram_mb: float
+    prompt_tokens_per_sec: float | None = None
     threads: int = 1
     kernel: str = "I2_S"
     timestamp_utc: str = field(default_factory=_utc_now_iso)
@@ -40,6 +41,8 @@ class BenchmarkResult:
             raise ValueError("time_to_first_token_ms must be non-negative.")
         if self.peak_ram_mb < 0:
             raise ValueError("peak_ram_mb must be non-negative.")
+        if self.prompt_tokens_per_sec is not None and self.prompt_tokens_per_sec < 0:
+            raise ValueError("prompt_tokens_per_sec must be non-negative.")
         if self.threads < 1:
             raise ValueError("threads must be at least 1.")
 

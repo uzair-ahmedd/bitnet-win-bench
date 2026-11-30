@@ -10,7 +10,7 @@ from typing import Sequence
 from bitnet_winbench.bench_schema import BenchmarkResult, write_csv, write_json
 from bitnet_winbench.hardware_check import detect_hardware
 from bitnet_winbench.model_fetcher import DEFAULT_REPO_ID, fetch_model
-from bitnet_winbench.runner import run_benchmark
+from bitnet_winbench.runner import run_benchmark, run_cli_inference
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,7 +20,6 @@ def build_parser() -> argparse.ArgumentParser:
         description="Reproducible Windows benchmarking toolkit for BitNet b1.58 LLMs.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
-
     sub.add_parser("check-hw", help="Inspect CPU, RAM, and AVX2/AVX-512 support.")
 
     fetch_p = sub.add_parser("fetch-model", help="Download a BitNet GGUF model.")
@@ -31,19 +30,18 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("bench", "run"):
         p = sub.add_parser(name, help=f"Run BitNet CPU benchmark ({name}).")
         if name == "bench":
-            p.add_argument(
-                "--model",
-                default="models/ggml-model-i2_s.gguf",
-                help="Path to local .gguf model file (default: models/ggml-model-i2_s.gguf).",
-            )
+            p.add_argument("--model", default="models/ggml-model-i2_s.gguf", help="Path to local .gguf model.")
+            p.add_argument("--n-prompt", type=int, default=64, help="Prompt tokens to prefill.")
+            p.add_argument("--n-predict", type=int, default=32, help="Tokens to generate.")
         else:
             p.add_argument("--source", default=DEFAULT_REPO_ID, help="Hugging Face repo ID or URL.")
             p.add_argument("--filename", default=None, help="Override GGUF filename.")
             p.add_argument("--cache-dir", default="models", help="Local model cache directory.")
+            p.add_argument("--n-predict", type=int, default=64, help="Tokens to generate.")
+            p.add_argument("--prompt", default="Explain 1-bit LLMs in one sentence.", help="Prompt.")
         p.add_argument("--bin-dir", default="bin", help="Directory containing BitNet .exe files.")
         p.add_argument("--threads", type=int, default=None, help="CPU threads to use.")
-        p.add_argument("--n-predict", type=int, default=64, help="Tokens to generate.")
-        p.add_argument("--prompt", default="Explain 1-bit LLMs in one sentence.", help="Prompt.")
+        p.add_argument("--timeout", type=float, default=120.0, help="Timeout in seconds.")
         p.add_argument("--out-json", default=None, help="Optional JSON output path.")
         p.add_argument("--out-csv", default=None, help="Optional CSV output path.")
 
@@ -66,21 +64,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(asdict(detect_hardware()), indent=2))
         return 0
     if args.command == "fetch-model":
-        path = fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)
-        print(str(path))
+        print(str(fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)))
         return 0
-    model_path = (
-        args.model
-        if args.command == "bench"
-        else fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)
-    )
-    result = run_benchmark(
-        model_path=model_path,
-        bin_dir=args.bin_dir,
-        prompt=args.prompt,
-        n_predict=args.n_predict,
-        threads=args.threads,
-    )
+    if args.command == "bench":
+        result = run_benchmark(
+            model_path=args.model, bin_dir=args.bin_dir, n_prompt=args.n_prompt,
+            n_predict=args.n_predict, threads=args.threads, timeout_sec=args.timeout,
+        )
+    else:
+        model_path = fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)
+        result = run_cli_inference(
+            model_path=model_path, bin_dir=args.bin_dir, prompt=args.prompt,
+            n_predict=args.n_predict, threads=args.threads, timeout_sec=args.timeout,
+        )
     _save_outputs(result, args)
     return 0
 
