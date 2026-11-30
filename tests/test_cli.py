@@ -57,3 +57,20 @@ def test_cli_bench_writes_json_and_csv(capsys, tmp_path: Path) -> None:
     assert out_json.is_file()
     assert out_csv.is_file()
     assert "35.0" in capsys.readouterr().out
+
+def test_cli_bench_default_model_path(capsys) -> None:
+    """Verify bench subcommand defaults --model to models/ggml-model-i2_s.gguf."""
+    sample = BenchmarkResult(
+        model_name="ggml-model-i2_s.gguf",
+        cpu_model="Test CPU",
+        tokens_per_sec=30.0,
+        time_to_first_token_ms=100.0,
+        peak_ram_mb=400.0,
+        threads=4,
+    )
+    with patch("bitnet_winbench.cli.run_benchmark", return_value=sample) as mock_run:
+        code = main(["bench"])
+
+    assert code == 0
+    assert mock_run.call_args.kwargs["model_path"] == "models/ggml-model-i2_s.gguf"
+    assert "30.0" in capsys.readouterr().out

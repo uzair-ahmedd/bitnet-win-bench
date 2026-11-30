@@ -31,7 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("bench", "run"):
         p = sub.add_parser(name, help=f"Run BitNet CPU benchmark ({name}).")
         if name == "bench":
-            p.add_argument("--model", required=True, help="Path to local .gguf model file.")
+            p.add_argument(
+                "--model",
+                default="models/ggml-model-i2_s.gguf",
+                help="Path to local .gguf model file (default: models/ggml-model-i2_s.gguf).",
+            )
         else:
             p.add_argument("--source", default=DEFAULT_REPO_ID, help="Hugging Face repo ID or URL.")
             p.add_argument("--filename", default=None, help="Override GGUF filename.")

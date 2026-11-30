@@ -50,7 +50,8 @@ jobs:
           cmake -B build -G Ninja `
             -DCMAKE_C_COMPILER=clang `
             -DCMAKE_CXX_COMPILER=clang++ `
-            -DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" `
+            -DCMAKE_C_FLAGS="-march=x86-64-v3" `
+            -DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -march=x86-64-v3" `
             -DCMAKE_BUILD_TYPE=Release `
             -DBUILD_SHARED_LIBS=OFF `
             -DLLAMA_BUILD_COMMON=ON `
@@ -58,18 +59,35 @@ jobs:
             -DLLAMA_BUILD_EXAMPLES=ON `
             -DLLAMA_BUILD_SERVER=ON `
             -DBITNET_X86_TL2=OFF `
-            -DGGML_OPENMP=OFF
-          cmake --build build --config Release --parallel
+            -DGGML_OPENMP=OFF `
+            -DGGML_NATIVE=OFF `
+            -DGGML_AVX=ON `
+            -DGGML_AVX2=ON `
+            -DGGML_FMA=ON `
+            -DGGML_F16C=ON `
+            -DGGML_BMI2=ON `
+            -DGGML_AVX512=OFF `
+            -DGGML_AVX512_VBMI=OFF `
+            -DGGML_AVX512_VNNI=OFF `
+            -DGGML_AVX512_BF16=OFF
+          cmake --build build --config Release --parallel --target llama-cli llama-bench llama-server
 
       - name: Collect .exe and .dll Artifacts
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/bitnet-windows-x64 | Out-Null
+          $keepExe = @('llama-cli.exe', 'llama-bench.exe', 'llama-server.exe')
           Get-ChildItem -Path bitnet-src/build -Recurse -File |
-            Where-Object { $_.Extension -in '.exe', '.dll' -and $_.FullName -notmatch '\\CMakeFiles\\' } |
+            Where-Object {
+              $_.FullName -notmatch '\\CMakeFiles\\' -and (
+                $_.Name -in $keepExe -or
+                $_.Name -like 'ggml*.dll' -or
+                $_.Name -like 'llama*.dll'
+              )
+            } |
             Copy-Item -Destination dist/bitnet-windows-x64 -Force
           $files = Get-ChildItem dist/bitnet-windows-x64
-          if (-not $files) { throw "No .exe or .dll binaries found in bitnet-src/build" }
+          if (-not $files) { throw "No core BitNet binaries found in bitnet-src/build" }
           $files
 
       - name: Upload Windows BitNet Binaries
