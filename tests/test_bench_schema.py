@@ -38,6 +38,8 @@ def test_benchmark_result_json_roundtrip() -> None:
         {"tokens_per_sec": -1.0},
         {"time_to_first_token_ms": -0.1},
         {"peak_ram_mb": -50.0},
+        {"tokens_per_sec_std": -0.5},
+        {"repetitions": 0},
         {"threads": 0},
     ],
 )

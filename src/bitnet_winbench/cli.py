@@ -34,6 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--model", default="models/ggml-model-i2_s.gguf", help="Path to local .gguf model.")
             p.add_argument("--n-prompt", type=int, default=64, help="Prompt tokens to prefill.")
             p.add_argument("--n-predict", type=int, default=32, help="Tokens to generate.")
+            p.add_argument("--repetitions", type=int, default=3, help="Benchmark repetitions (default: 3).")
         else:
             p.add_argument("--source", default=DEFAULT_REPO_ID, help="Hugging Face repo ID or URL.")
             p.add_argument("--filename", default=None, help="Override GGUF filename.")
@@ -75,7 +76,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "bench":
         result = run_benchmark(
             model_path=args.model, bin_dir=args.bin_dir, n_prompt=args.n_prompt,
-            n_predict=args.n_predict, threads=threads, timeout_sec=args.timeout,
+            n_predict=args.n_predict, threads=threads, repetitions=args.repetitions,
+            timeout_sec=args.timeout,
         )
     else:
         model_path = fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)

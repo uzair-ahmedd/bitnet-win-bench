@@ -21,6 +21,7 @@ class BitNetWinBenchApp(ttk.Frame):
         self.pack(fill="both", expand=True)
         self.source_var = tk.StringVar(value=DEFAULT_REPO_ID)
         self.threads_var = tk.IntVar(value=self.ctrl.default_threads)
+        self.reps_var = tk.IntVar(value=3)
         self.status_var = tk.StringVar(value="Ready.")
         self.metrics = {k: tk.StringVar(value="—") for k in ("tg", "pp", "ttft", "ram")}
         self._build_widgets()
@@ -37,6 +38,8 @@ class BitNetWinBenchApp(ttk.Frame):
         ttk.Spinbox(form, from_=1, to=max(1, self.ctrl.hardware.logical_cores), textvariable=self.threads_var, width=8).grid(
             row=1, column=1, sticky="w", padx=6, pady=2
         )
+        ttk.Label(form, text="Repetitions (-r):").grid(row=2, column=0, sticky="w")
+        ttk.Spinbox(form, from_=1, to=20, textvariable=self.reps_var, width=8).grid(row=2, column=1, sticky="w", padx=6, pady=2)
 
         btns = ttk.Frame(self)
         btns.pack(fill="x", pady=8)
@@ -83,18 +86,19 @@ class BitNetWinBenchApp(ttk.Frame):
         ))
 
     def _on_bench(self) -> None:
-        src, threads = self.source_var.get(), int(self.threads_var.get())
-        self._run_bg(f"Running benchmark ({threads} threads)...", lambda: (
-            res := self.ctrl.execute_benchmark(threads=threads, source=src),
+        src = self.source_var.get()
+        threads, reps = int(self.threads_var.get()), int(self.reps_var.get())
+        self._run_bg(f"Running benchmark ({threads} threads, {reps} reps)...", lambda: (
+            res := self.ctrl.execute_benchmark(threads=threads, source=src, repetitions=reps),
             self.after(0, lambda r=res: self._show_result(r)),
         ))
 
     def _show_result(self, res: BenchmarkResult) -> None:
-        self.metrics["tg"].set(f"{res.tokens_per_sec:.2f}")
+        self.metrics["tg"].set(f"{res.tokens_per_sec:.2f} ± {res.tokens_per_sec_std:.2f}")
         self.metrics["pp"].set(f"{res.prompt_tokens_per_sec:.2f}" if res.prompt_tokens_per_sec is not None else "—")
         self.metrics["ttft"].set(f"{res.time_to_first_token_ms:.2f}")
         self.metrics["ram"].set(f"{res.peak_ram_mb:.2f}")
-        self.status_var.set(f"Completed ({res.threads} threads).")
+        self.status_var.set(f"Completed ({res.threads} threads, {res.repetitions} reps).")
 
     def _on_export(self, fmt: str) -> None:
         if self.ctrl.last_result is None:

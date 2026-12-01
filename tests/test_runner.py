@@ -17,15 +17,16 @@ from bitnet_winbench.runner import (
 
 
 def test_parse_llama_bench_json() -> None:
-    """Verify llama-bench -o json array extracts tg_tps, ttft_ms, and pp_tps."""
+    """Verify llama-bench -o json array extracts tg_tps, ttft_ms, pp_tps, and tg_std."""
     payload = json.dumps([
         {"n_prompt": 64, "n_gen": 0, "avg_ns": 599_000_000, "avg_ts": 106.84},
-        {"n_prompt": 0, "n_gen": 32, "avg_ns": 1_140_000_000, "avg_ts": 28.06},
+        {"n_prompt": 0, "n_gen": 32, "avg_ns": 1_140_000_000, "avg_ts": 28.06, "stddev_ts": 1.25},
     ])
-    tg_tps, ttft_ms, pp_tps = parse_llama_bench_json(payload)
+    tg_tps, ttft_ms, pp_tps, tg_std = parse_llama_bench_json(payload)
     assert tg_tps == 28.06
     assert ttft_ms == 599.0
     assert pp_tps == 106.84
+    assert tg_std == 1.25
 
 
 def test_parse_llama_bench_json_invalid() -> None:
@@ -58,7 +59,7 @@ def test_run_benchmark_with_mocked_llama_bench(tmp_path: Path) -> None:
     hw = HardwareInfo("Intel Core i5-12450HX", 12, 16.0, True, False)
     bench_json = json.dumps([
         {"n_prompt": 64, "n_gen": 0, "avg_ns": 599_000_000, "avg_ts": 106.84},
-        {"n_prompt": 0, "n_gen": 32, "avg_ns": 1_140_000_000, "avg_ts": 28.06},
+        {"n_prompt": 0, "n_gen": 32, "avg_ns": 1_140_000_000, "avg_ts": 28.06, "stddev_ts": 0.94},
     ]).encode("utf-8")
 
     mock_proc = MagicMock(pid=12345, returncode=0)
@@ -67,6 +68,7 @@ def test_run_benchmark_with_mocked_llama_bench(tmp_path: Path) -> None:
     def fake_popen(cmd, stdin=None, stdout=None, stderr=None):
         assert stdin is subprocess.DEVNULL
         assert "-o" in cmd and "json" in cmd
+        assert "-r" in cmd and "5" in cmd
         stdout.write(bench_json)
         return mock_proc
 
@@ -78,9 +80,11 @@ def test_run_benchmark_with_mocked_llama_bench(tmp_path: Path) -> None:
         patch("bitnet_winbench.runner.psutil.Process", return_value=mock_ps),
         patch("bitnet_winbench.runner.time.sleep"),
     ):
-        result = run_benchmark(model_path=model, bin_dir=bin_dir, threads=8, hardware=hw)
+        result = run_benchmark(model_path=model, bin_dir=bin_dir, threads=8, repetitions=5, hardware=hw)
 
     assert result.tokens_per_sec == 28.06
+    assert result.tokens_per_sec_std == 0.94
+    assert result.repetitions == 5
     assert result.prompt_tokens_per_sec == 106.84
     assert result.time_to_first_token_ms == 599.0
     assert result.peak_ram_mb == 512.0

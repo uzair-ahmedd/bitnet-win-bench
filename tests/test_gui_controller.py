@@ -60,12 +60,13 @@ def test_controller_setup_and_execute_benchmark(tmp_path: Path) -> None:
         patch("bitnet_winbench.gui_controller.run_benchmark", return_value=sample_result) as mock_run,
     ):
         ctrl.setup_assets()
-        res = ctrl.execute_benchmark()
+        res = ctrl.execute_benchmark(repetitions=5)
 
     mock_bin.assert_called()
     mock_dl.assert_called_once()
     mock_run.assert_called_once()
     assert mock_run.call_args.kwargs["threads"] == 8
+    assert mock_run.call_args.kwargs["repetitions"] == 5
     assert res.tokens_per_sec == 31.22
 
     json_out = ctrl.export_result(tmp_path / "out.json", "json")

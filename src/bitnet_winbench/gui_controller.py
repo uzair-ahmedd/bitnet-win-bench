@@ -50,6 +50,7 @@ class BenchController:
         source: str = DEFAULT_REPO_ID,
         n_prompt: int = 64,
         n_predict: int = 32,
+        repetitions: int = 3,
     ) -> BenchmarkResult:
         """Run a benchmark against the configured model, auto-fetching if needed."""
         ensure_binaries(bin_dir=self.bin_dir)
@@ -66,6 +67,7 @@ class BenchController:
             n_prompt=n_prompt,
             n_predict=n_predict,
             threads=chosen_threads,
+            repetitions=repetitions,
             hardware=self.hardware,
         )
         self.last_result = result

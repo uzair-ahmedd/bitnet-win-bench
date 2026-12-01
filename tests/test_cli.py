@@ -94,4 +94,5 @@ def test_cli_bench_uses_physical_cores_by_default(capsys) -> None:
 
     assert code == 0
     assert mock_run.call_args.kwargs["threads"] == 8
+    assert mock_run.call_args.kwargs["repetitions"] == 3
     assert "31.22" in capsys.readouterr().out

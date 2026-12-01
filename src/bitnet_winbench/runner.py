@@ -19,8 +19,8 @@ _PROMPT_EVAL_RE = re.compile(r"prompt eval time\s*=\s*([0-9.]+)\s*ms")
 _EVAL_TPS_RE = re.compile(r"(?<!prompt )eval time\s*=.*?([0-9.]+)\s*tokens per second")
 
 
-def parse_llama_bench_json(raw_json: str) -> tuple[float, float, float | None]:
-    """Parse llama-bench -o json output into (tg_tps, ttft_ms, pp_tps)."""
+def parse_llama_bench_json(raw_json: str) -> tuple[float, float, float | None, float]:
+    """Parse llama-bench -o json output into (tg_tps, ttft_ms, pp_tps, tg_std)."""
     entries = json.loads(raw_json)
     if not isinstance(entries, list) or not entries:
         raise ValueError("Expected non-empty JSON array from llama-bench.")
@@ -31,9 +31,10 @@ def parse_llama_bench_json(raw_json: str) -> tuple[float, float, float | None]:
         raise ValueError("Missing token-generation (tg) entry in llama-bench JSON.")
 
     tg_tps = round(float(tg_entry["avg_ts"]), 2)
+    tg_std = round(float(tg_entry.get("stddev_ts", 0.0)), 2)
     pp_tps = round(float(pp_entry["avg_ts"]), 2) if pp_entry and "avg_ts" in pp_entry else None
     ttft_ms = round(float(pp_entry["avg_ns"]) / 1_000_000.0, 2) if pp_entry and "avg_ns" in pp_entry else 0.0
-    return tg_tps, ttft_ms, pp_tps
+    return tg_tps, ttft_ms, pp_tps, tg_std
 
 
 def parse_llama_metrics(output: str, elapsed_sec: float, n_predict: int) -> tuple[float, float]:
@@ -85,10 +86,13 @@ def run_benchmark(
     n_prompt: int = 64,
     n_predict: int = 32,
     threads: int | None = None,
+    repetitions: int = 3,
     timeout_sec: float = 120.0,
     hardware: HardwareInfo | None = None,
 ) -> BenchmarkResult:
     """Run llama-bench.exe -o json and return a validated BenchmarkResult."""
+    if repetitions < 1:
+        raise ValueError("repetitions must be at least 1.")
     model = Path(model_path)
     if not model.is_file():
         raise FileNotFoundError(f"Model file not found: '{model}'.")
@@ -96,14 +100,18 @@ def run_benchmark(
     exe = find_binary("llama-bench.exe", bin_dir=bin_dir)
     hw = hardware or detect_hardware()
     num_threads = threads if threads is not None else max(1, hw.physical_cores)
-    cmd = [str(exe), "-m", str(model), "-t", str(num_threads), "-p", str(n_prompt), "-n", str(n_predict), "-r", "1", "-o", "json"]
+    cmd = [
+        str(exe), "-m", str(model), "-t", str(num_threads),
+        "-p", str(n_prompt), "-n", str(n_predict), "-r", str(repetitions), "-o", "json",
+    ]
 
     stdout, _, peak_ram_mb, _ = _run_monitored(cmd, timeout_sec=timeout_sec)
-    tps, ttft_ms, pp_tps = parse_llama_bench_json(stdout)
+    tps, ttft_ms, pp_tps, tg_std = parse_llama_bench_json(stdout)
     return BenchmarkResult(
         model_name=model.name, cpu_model=hw.cpu_name, tokens_per_sec=tps,
         time_to_first_token_ms=ttft_ms, peak_ram_mb=peak_ram_mb,
-        prompt_tokens_per_sec=pp_tps, threads=num_threads, kernel="I2_S",
+        prompt_tokens_per_sec=pp_tps, tokens_per_sec_std=tg_std,
+        repetitions=repetitions, threads=num_threads, kernel="I2_S",
     )
 
 
