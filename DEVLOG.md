@@ -47,3 +47,7 @@ Thread-scaling benchmarks on a hybrid Intel Core i5-12450HX showed that using al
 ## Enhancement: Multi-Repetition Statistical Reporting (`mean ± std`) (2026-12-01)
 
 GUI smoke testing on the Intel i5-12450HX revealed that single-pass (`-r 1`) runs had high OS and thermal variance (12 threads hit 33.47 t/s vs. 15.83 t/s earlier), making `-r 1` too noisy for publishable benchmarks. We upgraded `bench_schema.py`, `runner.py`, `cli.py`, and `gui.py` to default to `repetitions=3`, parse `stddev_ts` from `llama-bench.exe -o json` into `tokens_per_sec_std`, and display `XX.XX ± Y.YY` in the GUI. We also toned down the single-run hyper-threading claim in `README.md` pending a full multi-repetition sweep.
+
+## Milestone: Phase 3 Verified & `v0.1.0` Release Readiness (2026-12-01)
+
+A 5-repetition thread-scaling sweep on the 12th Gen Intel Core i5-12450HX confirmed our architecture end-to-end: prompt prefill peaked on 4 P-cores (125.91 t/s, 508.85 ms TTFT), while 8 physical cores achieved the lowest generation variance (31.60 ± 0.36 t/s, 1.14% CV) compared to 12 logical threads (32.23 ± 2.29 t/s, 7.11% CV, 6.36× higher std). Peak RSS remained flat at ~1224–1226 MB across all thread counts, validating both our `psutil` memory monitor and our `physical_cores` default. We updated `README.md` with the 5-rep dataset and prepared `v0.1.0` to trigger our first automated GitHub Release containing `bitnet-windows-x64-i2s.zip`.
