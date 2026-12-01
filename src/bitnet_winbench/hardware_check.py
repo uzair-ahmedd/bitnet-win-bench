@@ -7,6 +7,8 @@ import os
 import platform
 from dataclasses import dataclass
 
+import psutil
+
 try:
     import winreg
 except ImportError:  # pragma: no cover - non-Windows platforms
@@ -42,6 +44,7 @@ class HardwareInfo:
     total_ram_gb: float
     avx2_supported: bool
     avx512_supported: bool
+    physical_cores: int = 1
 
 
 def _get_cpu_name() -> str:
@@ -79,11 +82,14 @@ def _has_processor_feature(feature_id: int) -> bool:
 
 
 def detect_hardware() -> HardwareInfo:
-    """Detect Windows CPU model, core count, RAM, and AVX2/AVX-512 support."""
+    """Detect Windows CPU model, physical/logical cores, RAM, and AVX flags."""
+    logical = os.cpu_count() or 1
+    physical = psutil.cpu_count(logical=False) or logical
     return HardwareInfo(
         cpu_name=_get_cpu_name(),
-        logical_cores=os.cpu_count() or 1,
+        logical_cores=logical,
         total_ram_gb=_get_total_ram_gb(),
         avx2_supported=_has_processor_feature(PF_AVX2_INSTRUCTIONS_AVAILABLE),
         avx512_supported=_has_processor_feature(PF_AVX512F_INSTRUCTIONS_AVAILABLE),
+        physical_cores=physical,
     )

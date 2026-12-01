@@ -95,7 +95,7 @@ def run_benchmark(
 
     exe = find_binary("llama-bench.exe", bin_dir=bin_dir)
     hw = hardware or detect_hardware()
-    num_threads = threads if threads is not None else max(1, hw.logical_cores // 2)
+    num_threads = threads if threads is not None else max(1, hw.physical_cores)
     cmd = [str(exe), "-m", str(model), "-t", str(num_threads), "-p", str(n_prompt), "-n", str(n_predict), "-r", "1", "-o", "json"]
 
     stdout, _, peak_ram_mb, _ = _run_monitored(cmd, timeout_sec=timeout_sec)
@@ -123,7 +123,7 @@ def run_cli_inference(
 
     exe = find_binary("llama-cli.exe", bin_dir=bin_dir)
     hw = hardware or detect_hardware()
-    num_threads = threads if threads is not None else max(1, hw.logical_cores // 2)
+    num_threads = threads if threads is not None else max(1, hw.physical_cores)
     cmd = [str(exe), "-m", str(model), "-p", prompt, "-n", str(n_predict), "-t", str(num_threads), "-st"]
 
     stdout, stderr, peak_ram_mb, elapsed_sec = _run_monitored(cmd, timeout_sec=timeout_sec)

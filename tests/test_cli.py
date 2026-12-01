@@ -74,3 +74,24 @@ def test_cli_bench_default_model_path(capsys) -> None:
     assert code == 0
     assert mock_run.call_args.kwargs["model_path"] == "models/ggml-model-i2_s.gguf"
     assert "30.0" in capsys.readouterr().out
+
+def test_cli_bench_uses_physical_cores_by_default(capsys) -> None:
+    """Verify bench defaults --threads to hardware physical_cores."""
+    hw = HardwareInfo("Test CPU", 12, 16.0, True, False, physical_cores=8)
+    sample = BenchmarkResult(
+        model_name="ggml-model-i2_s.gguf",
+        cpu_model="Test CPU",
+        tokens_per_sec=31.22,
+        time_to_first_token_ms=608.0,
+        peak_ram_mb=1225.0,
+        threads=8,
+    )
+    with (
+        patch("bitnet_winbench.cli.detect_hardware", return_value=hw),
+        patch("bitnet_winbench.cli.run_benchmark", return_value=sample) as mock_run,
+    ):
+        code = main(["bench"])
+
+    assert code == 0
+    assert mock_run.call_args.kwargs["threads"] == 8
+    assert "31.22" in capsys.readouterr().out

@@ -16,9 +16,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+packaging = ["pyinstaller>=6.0"]
 
 [project.scripts]
 bitnet-winbench = "bitnet_winbench.cli:main"
+
+[project.gui-scripts]
+bitnet-winbench-gui = "bitnet_winbench.gui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

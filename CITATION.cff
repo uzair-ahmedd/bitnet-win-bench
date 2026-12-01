@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "BitNet-WinBench: One-Click Windows Packager and Reproducible Benchmarking Toolkit for 1-Bit LLMs"
+message: "If you use BitNet-WinBench in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Ahmed"
+    given-names: "Uzair"
+repository-code: "https://github.com/uzair-ahmedd/bitnet-win-bench"
+url: "https://github.com/uzair-ahmedd/bitnet-win-bench"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-01"
+keywords:
+  - bitnet
+  - 1-bit llm
+  - quantization
+  - benchmarking
+  - windows
+  - cpu inference

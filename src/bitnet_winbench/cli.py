@@ -21,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check-hw", help="Inspect CPU, RAM, and AVX2/AVX-512 support.")
+    sub.add_parser("gui", help="Launch the BitNet-WinBench desktop GUI.")
 
     fetch_p = sub.add_parser("fetch-model", help="Download a BitNet GGUF model.")
     fetch_p.add_argument("--source", default=DEFAULT_REPO_ID, help="Hugging Face repo ID or URL.")
@@ -40,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--n-predict", type=int, default=64, help="Tokens to generate.")
             p.add_argument("--prompt", default="Explain 1-bit LLMs in one sentence.", help="Prompt.")
         p.add_argument("--bin-dir", default="bin", help="Directory containing BitNet .exe files.")
-        p.add_argument("--threads", type=int, default=None, help="CPU threads to use.")
+        p.add_argument("--threads", type=int, default=None, help="CPU threads (default: physical cores).")
         p.add_argument("--timeout", type=float, default=120.0, help="Timeout in seconds.")
         p.add_argument("--out-json", default=None, help="Optional JSON output path.")
         p.add_argument("--out-csv", default=None, help="Optional CSV output path.")
@@ -63,19 +64,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "check-hw":
         print(json.dumps(asdict(detect_hardware()), indent=2))
         return 0
+    if args.command == "gui":
+        from bitnet_winbench.gui import main as gui_main
+        return gui_main()
     if args.command == "fetch-model":
         print(str(fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)))
         return 0
+
+    threads = args.threads if args.threads is not None else detect_hardware().physical_cores
     if args.command == "bench":
         result = run_benchmark(
             model_path=args.model, bin_dir=args.bin_dir, n_prompt=args.n_prompt,
-            n_predict=args.n_predict, threads=args.threads, timeout_sec=args.timeout,
+            n_predict=args.n_predict, threads=threads, timeout_sec=args.timeout,
         )
     else:
         model_path = fetch_model(args.source, filename=args.filename, cache_dir=args.cache_dir)
         result = run_cli_inference(
             model_path=model_path, bin_dir=args.bin_dir, prompt=args.prompt,
-            n_predict=args.n_predict, threads=args.threads, timeout_sec=args.timeout,
+            n_predict=args.n_predict, threads=threads, timeout_sec=args.timeout,
         )
     _save_outputs(result, args)
     return 0

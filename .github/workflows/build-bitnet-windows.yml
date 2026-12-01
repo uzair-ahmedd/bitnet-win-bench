@@ -3,6 +3,7 @@ name: Build BitNet Windows Binaries
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -11,6 +12,8 @@ jobs:
   build-windows-i2s:
     name: Build microsoft/BitNet (Windows x64 I2_S)
     runs-on: windows-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout BitNet-WinBench
@@ -72,7 +75,7 @@ jobs:
             -DGGML_AVX512_BF16=OFF
           cmake --build build --config Release --parallel --target llama-cli llama-bench llama-server
 
-      - name: Collect .exe and .dll Artifacts
+      - name: Collect and Archive Core Binaries
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/bitnet-windows-x64 | Out-Null
@@ -88,6 +91,7 @@ jobs:
             Copy-Item -Destination dist/bitnet-windows-x64 -Force
           $files = Get-ChildItem dist/bitnet-windows-x64
           if (-not $files) { throw "No core BitNet binaries found in bitnet-src/build" }
+          Compress-Archive -Path dist/bitnet-windows-x64/* -DestinationPath dist/bitnet-windows-x64-i2s.zip -Force
           $files
 
       - name: Upload Windows BitNet Binaries
@@ -97,3 +101,10 @@ jobs:
           path: dist/bitnet-windows-x64/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/bitnet-windows-x64-i2s.zip
+          generate_release_notes: true

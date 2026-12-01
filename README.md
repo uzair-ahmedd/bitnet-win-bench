@@ -2,13 +2,25 @@
 
 A one-click Windows packager and reproducible benchmarking toolkit for 1-bit (`BitNet b1.58`) LLMs on consumer CPUs.
 
-## Features (Phase 1 & 2)
+## Sample Benchmark Results (Intel i5-12450HX)
 
-- **Windows Hardware Detection (`hardware_check.py`):** Queries CPU model, logical cores, total RAM, and `AVX2` / `AVX-512` support.
-- **Automated Windows CI Build:** Compiles `microsoft/BitNet` (`I2_S` CPU kernels) on `windows-latest` and publishes `.exe` artifacts.
-- **Model Fetcher (`model_fetcher.py`):** Downloads `microsoft/bitnet-b1.58-2B-4T-gguf` (`ggml-model-i2_s.gguf`) or any custom Hugging Face repo/URL.
-- **Benchmark Runner (`runner.py` & `bench_schema.py`):** Executes inference, tracks peak RAM with `psutil`, measures tokens/sec and TTFT, and exports JSON/CSV.
-- **Unified CLI (`bitnet-winbench`):** `check-hw`, `fetch-model`, `bench`, and `run`.
+Measured on a 12th Gen Intel Core i5-12450HX (8 physical cores: 4P + 4E, 12 logical threads, AVX2) running `microsoft/bitnet-b1.58-2B-4T-gguf` (`ggml-model-i2_s.gguf`, `pp64` / `tg32`):
+
+| Threads | Core Mapping | Generation (t/s) | Prompt Prefill (t/s) | TTFT (ms) | Peak RAM (MB) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **4** | P-cores | 29.92 | **116.71** | **548.39** | 1224.12 |
+| **8** | Physical cores (4P + 4E) | **31.22** | 105.26 | 608.05 | 1225.49 |
+| **12** | All logical threads (HT) | 15.83 | 96.33 | 664.37 | 1225.65 |
+
+> **Why BitNet-WinBench defaults to physical cores:** Defaulting to all 12 logical threads cuts 1-bit token generation throughput by **49.3%** (from 31.22 t/s down to 15.83 t/s) due to hyper-threading AVX2 execution-unit contention. `BitNet-WinBench` detects `physical_cores` automatically and uses it as the default `--threads` setting in both the CLI and desktop GUI.
+
+## Features
+
+- **Windows Hardware Detection (`hardware_check.py`):** Queries CPU model, physical & logical cores, total RAM, and `AVX2` / `AVX-512` support.
+- **Portable `x86-64-v3` CI & Auto-Fetch (`binary_manager.py`):** Compiles portable AVX2 `microsoft/BitNet` binaries on `windows-latest`, publishes `bitnet-windows-x64-i2s.zip` on `v*` tags, and auto-downloads binaries into `bin/` when missing.
+- **Model Fetcher (`model_fetcher.py`):** Defaults to `microsoft/bitnet-b1.58-2B-4T-gguf` (`ggml-model-i2_s.gguf`), or accepts any custom Hugging Face repo ID or URL.
+- **Desktop GUI & CLI (`gui.py`, `cli.py`):** Native `tkinter` GUI (`bitnet-winbench gui`) and CLI (`check-hw`, `fetch-model`, `bench`, `run`) with JSON/CSV export and `psutil` peak RAM tracking.
+- **Windows Installer (`packaging/`):** PyInstaller `--onedir` script and Inno Setup recipe for `BitNet-WinBench-Setup.exe`.
 
 ## Development Quickstart (Windows)
 
@@ -19,15 +31,21 @@ pip install -e ".[dev]"
 pytest
 ```
 
-## CLI Usage
+## Usage
 
 ```powershell
+# Launch the desktop GUI
+bitnet-winbench gui
+
+# Or use the CLI
 bitnet-winbench check-hw
 bitnet-winbench fetch-model
-bitnet-winbench bench --model models/ggml-model-i2_s.gguf --bin-dir bin
+bitnet-winbench bench --out-json results.json --out-csv results.csv
 ```
 
 ## Documentation & Governance
 
 - [DEVLOG.md](DEVLOG.md) — Engineering post-mortems for each milestone and bug fix.
 - [AI_DISCLOSURE.md](AI_DISCLOSURE.md) — Transparency statement on AI-assisted development.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines and testing workflow.
+- [CITATION.cff](CITATION.cff) — Citation metadata.
