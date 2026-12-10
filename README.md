@@ -1,5 +1,7 @@
 # BitNet-WinBench
 
+[![Tests](https://github.com/uzair-ahmedd/bitnet-win-bench/actions/workflows/tests.yml/badge.svg)](https://github.com/uzair-ahmedd/bitnet-win-bench/actions/workflows/tests.yml)
+
 A one-click Windows packager and reproducible benchmarking toolkit for 1-bit (`BitNet b1.58`) LLMs on consumer CPUs.
 
 ## Sample Benchmark Results (Intel i5-12450HX, 5 Repetitions)

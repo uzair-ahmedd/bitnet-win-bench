@@ -1,6 +1,9 @@
 """Unit tests for bitnet_winbench.hardware_check."""
 
+import sys
 from unittest.mock import patch
+
+import pytest
 
 from bitnet_winbench.hardware_check import (
     PF_AVX2_INSTRUCTIONS_AVAILABLE,
@@ -57,6 +60,7 @@ def test_detect_hardware_with_avx512_and_fallback_cores() -> None:
     assert info.avx512_supported is True
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows-only live hardware smoke test")
 def test_detect_hardware_live_smoke() -> None:
     """Smoke test real Windows hardware detection on the local host."""
     info = detect_hardware()

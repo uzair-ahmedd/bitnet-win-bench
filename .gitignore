@@ -11,6 +11,7 @@ build/
 dist/
 *.egg-info/
 *.whl
+*.spec
 
 # Model weights & large binaries
 *.gguf

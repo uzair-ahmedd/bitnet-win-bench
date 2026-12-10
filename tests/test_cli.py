@@ -45,7 +45,11 @@ def test_cli_bench_writes_json_and_csv(capsys, tmp_path: Path) -> None:
     out_json = tmp_path / "res.json"
     out_csv = tmp_path / "res.csv"
 
-    with patch("bitnet_winbench.cli.run_benchmark", return_value=sample):
+    hw = HardwareInfo("Test CPU", 8, 16.0, True, False, physical_cores=4)
+    with (
+        patch("bitnet_winbench.cli.detect_hardware", return_value=hw),
+        patch("bitnet_winbench.cli.run_benchmark", return_value=sample),
+    ):
         code = main([
             "bench",
             "--model", "dummy.gguf",
@@ -68,7 +72,11 @@ def test_cli_bench_default_model_path(capsys) -> None:
         peak_ram_mb=400.0,
         threads=4,
     )
-    with patch("bitnet_winbench.cli.run_benchmark", return_value=sample) as mock_run:
+    hw = HardwareInfo("Test CPU", 8, 16.0, True, False, physical_cores=4)
+    with (
+        patch("bitnet_winbench.cli.detect_hardware", return_value=hw),
+        patch("bitnet_winbench.cli.run_benchmark", return_value=sample) as mock_run,
+    ):
         code = main(["bench"])
 
     assert code == 0
