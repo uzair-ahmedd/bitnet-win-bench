@@ -1,0 +1,42 @@
+name: Compile JOSS Paper Draft
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "paper.md"
+      - "paper.bib"
+      - ".github/workflows/paper-draft.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "paper.md"
+      - "paper.bib"
+      - ".github/workflows/paper-draft.yml"
+  workflow_dispatch:
+
+jobs:
+  paper-draft:
+    name: Build JOSS Draft PDF (openjournals/inara)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout BitNet-WinBench
+        uses: actions/checkout@v4
+
+      - name: Compile paper.md with openjournals/inara
+        run: |
+          docker run --rm \
+            --volume "${{ github.workspace }}:/data" \
+            --user "$(id -u):$(id -g)" \
+            --env JOURNAL=joss \
+            --env GIT_SHA="${{ github.sha }}" \
+            openjournals/inara:latest \
+            -o pdf paper.md
+
+      - name: Upload Compiled JOSS Draft PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: joss-paper-draft-pdf
+          path: paper.pdf
+          if-no-files-found: error
