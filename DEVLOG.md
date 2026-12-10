@@ -62,4 +62,4 @@ We finalized the JOSS submission package by adding `paper.md`, `paper.bib`, `.gi
 
 ## Release `v0.2.1`: JOSS Manuscript Polish, Community Benchmark Template, and Zenodo DOI (2026-12-10)
 
-We refined `paper.md` (updating affiliation to `AeroVector Labs, Pakistan`, shortening Table 1 headers to prevent PDF wrapping, renaming the design section to `Software design`, adding a `Research impact statement`, and aligning `AI Usage Disclosure` with `AI_DISCLOSURE.md`), added `.github/ISSUE_TEMPLATE/community-benchmark.yml` for cross-hardware community submissions, and bumped all package and citation metadata to `0.2.1` to trigger Zenodo DOI minting.
+We refined `paper.md` (updating affiliation to `Independent Researcher, Pakistan`, shortening Table 1 headers to prevent PDF wrapping, renaming the design section to `Software design`, adding a `Research impact statement`, and aligning `AI Usage Disclosure` with `AI_DISCLOSURE.md`), added `.github/ISSUE_TEMPLATE/community-benchmark.yml` for cross-hardware community submissions, and bumped all package and citation metadata to `0.2.1` to trigger Zenodo DOI minting.

@@ -13,7 +13,7 @@ authors:
     corresponding: true
     affiliation: 1
 affiliations:
-  - name: AeroVector Labs, Pakistan
+  - name: Independent Researcher, Pakistan
     index: 1
 date: 10 December 2026
 bibliography: paper.bib
