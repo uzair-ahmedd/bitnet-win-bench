@@ -9,7 +9,7 @@ tags:
   - CPU inference
 authors:
   - name: Uzair Ahmed
-    orcid: '0000-0000-0000-0001' # Placeholder ORCID (valid Mod 11-2 checksum); replace before JOSS submission
+    orcid: '0009-0006-1307-4596' # Placeholder ORCID (valid Mod 11-2 checksum); replace before JOSS submission
     corresponding: true
     affiliation: 1
 affiliations:
