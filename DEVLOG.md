@@ -55,3 +55,7 @@ A 5-repetition thread-scaling sweep on the 12th Gen Intel Core i5-12450HX confir
 ## Milestone: Automated Windows Installer & Cross-Platform JOSS Test CI (2026-12-10)
 
 We verified the local PyInstaller `--onedir` build (`dist/BitNet-WinBench/BitNet-WinBench.exe` compiled cleanly with `tkinter` and `psutil` hooks) and added `*.spec` to `.gitignore` alongside `build/` and `dist/`. We then extended `.github/workflows/build-bitnet-windows.yml` so `v*` tag pushes automatically bundle the PyInstaller app, compile `BitNet-WinBench-Setup.exe` via Inno Setup, and attach it to the GitHub Release alongside `bitnet-windows-x64-i2s.zip`. Finally, we replaced the single-OS test workflow with `.github/workflows/tests.yml` (a Windows + Ubuntu matrix on Python 3.11 and 3.12), guarded Windows-only hardware calls in `tests/`, added the CI badge to `README.md`, and confirmed all 40 `pytest` tests pass.
+
+## Release `v0.2.0`: JOSS Manuscript, Governance Files, and Metadata Sync (2026-12-10)
+
+We finalized the JOSS submission package by adding `paper.md`, `paper.bib`, `.github/workflows/paper-draft.yml` (`openjournals/inara`), and `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1), updating `AI_DISCLOSURE.md` with full model and human-verification details, and bumping `pyproject.toml`, `packaging/installer.iss`, `CITATION.cff`, and `__version__` to `0.2.0` for the `v0.2.0` GitHub Release.

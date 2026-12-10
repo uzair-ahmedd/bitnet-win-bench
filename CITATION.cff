@@ -5,11 +5,13 @@ type: software
 authors:
   - family-names: "Ahmed"
     given-names: "Uzair"
+    orcid: "https://orcid.org/0009-0006-1307-4596"
+    affiliation: "AeroVector Labs"
 repository-code: "https://github.com/uzair-ahmedd/bitnet-win-bench"
 url: "https://github.com/uzair-ahmedd/bitnet-win-bench"
 license: MIT
-version: "0.1.0"
-date-released: "2026-12-01"
+version: "0.2.0"
+date-released: "2026-12-10"
 keywords:
   - bitnet
   - 1-bit llm
