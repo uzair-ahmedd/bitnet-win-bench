@@ -1,0 +1,55 @@
+name: Community Benchmark Submission
+description: Submit reproducible BitNet-WinBench CPU benchmark results from your Windows machine.
+title: "[Benchmark]: <CPU Model> (<Threads>T)"
+labels: ["benchmark", "community-data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing cross-hardware benchmark data to **BitNet-WinBench**!
+        Run `bitnet-winbench check-hw` and `bitnet-winbench bench --out-json bench_result.json --out-csv bench_result.csv` (or use the desktop GUI) and paste your outputs below.
+
+  - type: input
+    id: cpu_model
+    attributes:
+      label: Windows CPU Model
+      description: Exact CPU name from `bitnet-winbench check-hw` (e.g., AMD Ryzen 7 7840HS, Intel Core i5-12450HX).
+      placeholder: "12th Gen Intel(R) Core(TM) i5-12450HX"
+    validations:
+      required: true
+
+  - type: input
+    id: topology_ram
+    attributes:
+      label: Core Topology & System RAM
+      description: Physical cores, logical threads, total RAM (GB), and AVX2 / AVX-512 support.
+      placeholder: "8P / 12L cores | 23.8 GB RAM | AVX2: Yes | AVX-512: No"
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: BitNet-WinBench Version & Model
+      description: Version of BitNet-WinBench and GGUF model tested.
+      placeholder: "v0.2.1 | microsoft/bitnet-b1.58-2B-4T-gguf (ggml-model-i2_s.gguf)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: json_result
+    attributes:
+      label: Exported JSON Result
+      description: Paste the contents of `bench_result.json` (or `bitnet-winbench bench` stdout).
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: csv_or_notes
+    attributes:
+      label: Exported CSV or Environment Notes (Optional)
+      description: Optionally paste `bench_result.csv`, Windows build version, or power-plan / thermal notes.
+      render: text
+    validations:
+      required: false

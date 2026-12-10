@@ -13,7 +13,7 @@ authors:
     corresponding: true
     affiliation: 1
 affiliations:
-  - name: AeroVector Labs
+  - name: AeroVector Labs, Pakistan
     index: 1
 date: 10 December 2026
 bibliography: paper.bib
@@ -43,7 +43,7 @@ Existing local LLM tools leave a distinct gap for reproducible Windows ternary b
 
 Rather than forking C++ kernels, `BitNet-WinBench` compiles unmodified upstream `microsoft/BitNet` sources in CI and wraps them in a validated Python harness backed by 40 unit tests on Windows and Linux.
 
-# Software Architecture and Engineering Solutions
+# Software design
 
 `BitNet-WinBench` combines a modular `src/bitnet_winbench` Python package with GitHub Actions release automation:
 
@@ -59,7 +59,7 @@ To validate `BitNet-WinBench` on consumer hybrid hardware, we conducted a 5-repe
 
 Table 1: Multi-repetition `BitNet b1.58 2B4T` (`I2_S`) benchmark results on an Intel Core i5-12450HX (`pp64`, `tg32`, 5 repetitions).
 
-| Threads | Core Mapping | Generation (t/s) | Gen CV | Prompt Prefill (t/s) | TTFT (ms) | Peak RSS (MB) |
+| Threads | Cores | Gen (t/s) | CV | Prefill (t/s) | TTFT (ms) | RSS (MB) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
 | 4 | P-cores only | 30.96 ± 0.54 | 1.74% | 125.91 | 508.85 | 1224.07 |
 | 8 | Physical cores (4P + 4E) | 31.60 ± 0.36 | 1.14% | 109.23 | 587.51 | 1224.77 |
@@ -67,8 +67,12 @@ Table 1: Multi-repetition `BitNet b1.58 2B4T` (`I2_S`) benchmark results on an I
 
 Two architectural regimes emerge from the measurements. First, compute-bound prompt prefill peaks at 4 threads (**125.91 t/s**, **508.85 ms** TTFT)—**15.3% faster** than 8 threads (109.23 t/s) and **17.1% faster** than 12 threads (107.51 t/s)—because restricting execution to homogeneous P-cores avoids P+E barrier synchronization delays. Second, memory-bandwidth-bound token generation plateaus near 31–32 t/s, where 8 physical cores yield the most stable throughput (**1.14% coefficient of variation [CV]**). Oversubscribing all 12 logical threads inflates generation standard deviation by **6.36×** (2.29 vs. 0.36 t/s; 7.11% CV) due to Simultaneous Multithreading (SMT) contention over shared `AVX2` execution units, with negligible mean speedup. Peak RSS remains virtually constant across thread counts (**1224.07–1225.54 MB**), empirically justifying `BitNet-WinBench`'s `physical_cores` and multi-repetition defaults.
 
+# Research impact statement
+
+`BitNet-WinBench` lowers the barrier to reproducible 1-bit LLM evaluation on consumer Windows systems by eliminating manual C++ toolchain setup and providing deterministic JSON/CSV telemetry. Cross-hardware community benchmarking is currently underway via a structured GitHub Issue submission template (`.github/ISSUE_TEMPLATE/community-benchmark.yml`), enabling contributors to report comparative `AVX2` and `AVX-512` throughput, latency, and RSS profiles across diverse Intel and AMD desktop and laptop processors.
+
 # AI Usage Disclosure
 
-In accordance with JOSS transparency guidelines, generative AI tools (Google Gemini) assisted with boilerplate scaffolding, CI workflow configuration, unit test drafting, and manuscript editing. All architectural decisions, Win32 systems integrations, empirical benchmark executions, and final code and manuscript verifications were performed by the author.
+In accordance with JOSS transparency guidelines, generative AI tools from Google Gemini (`Gemini 3.8 Flash` during Phases 1–3, and `Gemini 4 Carbon` / `Gemini 4 Hydrogen` during manuscript and release preparation) assisted with boilerplate scaffolding, CI workflow configuration, unit test drafting, and manuscript editing. All architectural decisions, Win32 systems integrations, empirical benchmark executions on the Intel Core i5-12450HX, `pytest` verifications, and final code and manuscript reviews were performed by the author.
 
 # References

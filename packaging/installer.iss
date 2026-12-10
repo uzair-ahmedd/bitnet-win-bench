@@ -1,6 +1,6 @@
 ; Inno Setup script for BitNet-WinBench Windows Installer
 #define MyAppName "BitNet-WinBench"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.2.1"
 #define MyAppPublisher "AeroVectorLabs"
 #define MyAppURL "https://github.com/uzair-ahmedd/bitnet-win-bench"
 #define MyAppExeName "BitNet-WinBench.exe"
